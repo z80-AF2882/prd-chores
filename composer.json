@@ -4,7 +4,15 @@
       "Chores\\": "src/Chores/"
     }
   },
+  "autoload-dev": {
+    "psr-4": {
+      "Chores\\Tests\\": "tests/"
+    }
+  },
   "require": {
     "ext-pdo": "*"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "*"
   }
 }

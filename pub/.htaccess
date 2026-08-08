@@ -1,0 +1,12 @@
+RewriteEngine On
+
+# Don't rewrite real files/directories
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# API → api.php
+RewriteRule ^api(?:/.*)?$ api.php [L]
+
+# Everything else → index.php
+RewriteRule ^ index.php [L]

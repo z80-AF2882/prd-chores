@@ -7,9 +7,9 @@
 
     $db = new Db($config);
 
-    $con = $db->pdo();
+    $pdo = $db->pdo();
 
-    $r = $con->query("SELECT * FROM person");
+    $r = $pdo->query("SELECT * FROM person");
 
     print_r($r->fetchAll(PDO::FETCH_ASSOC));
     echo "Done!\n";

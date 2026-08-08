@@ -7,7 +7,8 @@ use Chores\MigrationRunner;
 
 $config = require __DIR__ . '/../conf/local.php';
 $db = new Db($config);
-$pdo = $db->pdo(createSchema: true);
+$db->createSchema();
+$pdo = $db->pdo();
 
 MigrationRunner::run(
     $pdo,

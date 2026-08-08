@@ -3,21 +3,19 @@
 namespace Chores;
 
 use PDO;
+use PSpell\Config;
 
-final class Db
+readonly class Db
 {
-    private $config;
+    public PDO $pdo;
+    private string $schema;
 
-    public function __construct($config)
+    public function __construct(ApplicationContext $context)
     {
-        $this->config = $config;
-    }
+        $config = $context->config;
+        $db = $config['db'];
 
-    public function pdo(bool $createSchema = false): PDO
-    {
-        $db = $this->config['db'];
-
-        $pdo = new PDO(
+        $this->pdo = new PDO(
             "pgsql:host={$db['host']};port={$db['port']};dbname={$db['database']}",
             $db['user'],
             $db['password'],
@@ -26,12 +24,13 @@ final class Db
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             ]
         );
-        $schema = $db['schema'];
-        if ($createSchema) {
-            $pdo->exec("CREATE SCHEMA IF NOT EXISTS {$schema}");
-        }
-        $pdo->exec('SET search_path TO "' . str_replace('"', '""', $schema) . '", public');
-
-        return $pdo;
+        $this->schema = $db['schema'] ?? 'public';
+        $this->pdo->exec('SET search_path TO "' . str_replace('"', '""', $this->schema) . '", public');
     }
+
+    public function createSchema(): void
+    {
+        $this->pdo->exec("CREATE SCHEMA IF NOT EXISTS {$this->schema}");
+    }
+
 }

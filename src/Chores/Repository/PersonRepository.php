@@ -5,18 +5,13 @@ namespace Chores\Repository;
 use Chores\Model\Person;
 use PDO;
 
-final class PersonRepository
+final class PersonRepository extends Repository
 {
-    public function __construct(
-        private readonly PDO $pdo
-    ) {
-    }
-
     public function findById(int $id): ?Person
     {
         $stmt = $this->pdo->prepare("
             SELECT person_id, name, email
-            FROM person
+            FROM chores.person
             WHERE person_id = ?
         ");
 
@@ -34,7 +29,7 @@ final class PersonRepository
     {
         $stmt = $this->pdo->query("
             SELECT person_id, name, email
-            FROM person
+            FROM chores.person
             ORDER BY name
         ");
 
@@ -47,8 +42,8 @@ final class PersonRepository
     public function insert(string $name, string $email): Person
     {
         $stmt = $this->pdo->prepare("
-            INSERT INTO person(name, email)
-            VALUES (?, ?)
+            INSERT INTO chores.person(name, email, password)
+            VALUES (?, ?, null)
             RETURNING person_id, name, email
         ");
 
@@ -63,7 +58,7 @@ final class PersonRepository
     public function update(Person $person): void
     {
         $stmt = $this->pdo->prepare("
-            UPDATE person
+            UPDATE chores.person
             SET
                 name = ?,
                 email = ?

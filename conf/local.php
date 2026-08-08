@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'dev' => true,
+    'apiPath' => '/chores',
     'db' => [
         'host' => 'localhost',
         'port' => 5432,
