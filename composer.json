@@ -4,7 +4,17 @@
       "Chores\\": "src/Chores/"
     }
   },
+  "autoload-dev": {
+    "psr-4": {
+      "Chores\\Tests\\": "tests/"
+    }
+  },
   "require": {
-    "ext-pdo": "*"
+    "ext-pdo": "*",
+    "firebase/php-jwt": "*"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "*",
+    "phpstan/phpstan": "^2.2"
   }
 }

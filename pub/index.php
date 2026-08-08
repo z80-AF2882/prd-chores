@@ -1,15 +1,15 @@
 <?php
     require_once __DIR__ . '/../vendor/autoload.php';
 
-    use Chores\Db;
+use Chores\Bean\PdoBean;
 
-    $config = require __DIR__ . '/../conf/local.php';
+$config = require __DIR__ . '/../conf/local.php';
 
-    $db = new Db($config);
+    $db = new PdoBean($config);
 
-    $con = $db->pdo();
+    $pdo = $db->pdo();
 
-    $r = $con->query("SELECT * FROM person");
+    $r = $pdo->query("SELECT * FROM person");
 
     print_r($r->fetchAll(PDO::FETCH_ASSOC));
     echo "Done!\n";

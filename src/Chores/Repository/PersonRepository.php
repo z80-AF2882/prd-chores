@@ -2,97 +2,117 @@
 
 namespace Chores\Repository;
 
+use Chores\Model\AuthData;
+use Chores\Model\BriefReference;
 use Chores\Model\Person;
+use Chores\Util\ApplicationContext;
 use PDO;
 
-final class PersonRepository
+/**
+ * @extends ModelRepository<Person>
+ */
+final class PersonRepository extends ModelRepository
 {
-    public function __construct(
-        private readonly PDO $pdo
-    ) {
-    }
 
-    public function findById(int $id): ?Person
+    public function __construct(ApplicationContext $context)
     {
-        $stmt = $this->pdo->prepare("
-            SELECT person_id, name, email
-            FROM person
-            WHERE person_id = ?
-        ");
-
-        $stmt->execute([$id]);
-
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        return $row ? $this->map($row) : null;
+        parent::__construct($context, Person::class);
     }
 
     /**
-     * @return Person[]
+     * @param int $id
+     * @return BriefReference<Person>|null
      */
-    public function findAll(): array
+    public function findById(int $id): ?BriefReference
     {
-        $stmt = $this->pdo->query("
-            SELECT person_id, name, email
+        return $this->fetchOne("
+            SELECT person_id as id, name
             FROM person
-            ORDER BY name
-        ");
-
-        return array_map(
-            fn(array $row) => $this->map($row),
-            $stmt->fetchAll(PDO::FETCH_ASSOC)
-        );
+            WHERE person_id = ?
+        ", [$id], $this->mapToBriefReference(...));
     }
 
-    public function insert(string $name, string $email): Person
+    /**
+     * @param string $email
+     * @return AuthData|null
+     */
+    public function findAuthDataByEmail(string $email): ?AuthData
+    {
+        return $this->fetchOne("
+            SELECT person_id as id, password
+            FROM person
+            WHERE lower(email) = lower(?)
+        ", [$email], $this->mapToAuthData(...));
+    }
+
+    /**
+     * @param string $name
+     * @param string $email
+     * @return array<Person>
+     */
+    public function findByNameOrEmail(string $name, string $email): array
+    {
+        return $this->fetchAll("
+            select person_id as id, name, email, password 
+            from person 
+            where lower(name) = lower(?) or lower(email) = lower(?)
+        ", [$name, $email], $this->mapToPerson(...));
+    }
+
+    /**
+     * @param string $name
+     * @param string $email
+     * @param string $passwordHash
+     * @return int
+     */
+    public function insert(string $name, string $email, string $passwordHash): int
     {
         $stmt = $this->pdo->prepare("
-            INSERT INTO person(name, email)
-            VALUES (?, ?)
-            RETURNING person_id, name, email
+            INSERT INTO person(name, email, password)
+            VALUES (lower(?), lower(?), ?)            
+            RETURNING person_id
         ");
 
         $stmt->execute([
             $name,
             $email,
+            $passwordHash
         ]);
 
-        return $this->map($stmt->fetch(PDO::FETCH_ASSOC));
+        $r = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $r['person_id'];
     }
 
-    public function update(Person $person): void
+    /**
+     * @param array<string, mixed> $row
+     * @return Person
+     */
+    public function mapToPerson(array $row): Person
     {
-        $stmt = $this->pdo->prepare("
-            UPDATE person
-            SET
-                name = ?,
-                email = ?
-            WHERE person_id = ?
-        ");
-
-        $stmt->execute([
-            $person->name,
-            $person->email,
-            $person->id,
-        ]);
-    }
-
-    public function delete(int $id): void
-    {
-        $stmt = $this->pdo->prepare("
-            DELETE FROM person
-            WHERE person_id = ?
-        ");
-
-        $stmt->execute([$id]);
-    }
-
-    private function map(array $row): Person
-    {
+        if ($this->context->isDev()) {
+            self::checkMapClass($row, Person::class);
+        }
         return new Person(
-            id: (int)$row['person_id'],
+            id: (int)$row['id'],
             name: $row['name'],
             email: $row['email'],
+            password: $row['password'],
         );
     }
+
+    /**
+     * @param array<string, mixed> $row
+     * @return AuthData
+     */
+    public function mapToAuthData(array $row): AuthData
+    {
+        if ($this->context->isDev()) {
+            self::checkMapClass($row, AuthData::class);
+        }
+        return new AuthData(
+            id: (int)$row['id'],
+            password: $row['password'],
+        );
+    }
+
 }

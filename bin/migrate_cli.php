@@ -2,14 +2,14 @@
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use Chores\Db;
-use Chores\MigrationRunner;
+use Chores\Bean\PdoBean;
+use Chores\Script\MigrationRunner;
 
 $config = require __DIR__ . '/../conf/local.php';
-$db = new Db($config);
-$pdo = $db->pdo(createSchema: true);
+$db = new PdoBean($config);
+$db->pdo->exec("CREATE SCHEMA IF NOT EXISTS {$this->schema}");
 
 MigrationRunner::run(
-    $pdo,
-    __DIR__ . '/../assets/sql/migrations'
+    $db->pdo,
+    __DIR__ . '/../data/sql'
 );

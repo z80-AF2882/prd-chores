@@ -1,7 +1,10 @@
 truncate person cascade;
 
 insert into person (person_id, name, email, password)
-values (0, 'admin', 'admin@prdni.si', '--no password--');
+values
+    (0, 'admin', 'admin@prdni.si', '$2y$10$UIZ8Oc5LxTGjpKWPF2/Uz.O2Up02jm5zlEP2.hGa.SMSz3ZR0MHy.'),  -- pass123
+    (1, 'user1', 'user1@prdni.si', '$2y$10$UIZ8Oc5LxTGjpKWPF2/Uz.O2Up02jm5zlEP2.hGa.SMSz3ZR0MHy.'),  -- pass123
+    (2, 'user2', 'user2@prdni.si', '$2y$10$UIZ8Oc5LxTGjpKWPF2/Uz.O2Up02jm5zlEP2.hGa.SMSz3ZR0MHy.');  -- pass123
 
 insert into home (
     home_id, key, name, description, tags, created_by, created_at
